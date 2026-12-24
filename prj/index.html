@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Helper</title>
+  <link rel="stylesheet" href="codes/style.css">
+</head>
+<body>
+
+  <!-- ========== DRAWINGS: used in the page with <use href="#name"> ========== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- Small icons of the tabs -->
+    <symbol id="icon-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></symbol>
+    <symbol id="icon-subjects" viewBox="0 0 24 24"><path d="M3 6.5C3 5.7 3.7 5 4.5 5H9l2.5 2.5h8c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5h-15C3.7 19.5 3 18.8 3 18z"/></symbol>
+    <symbol id="icon-grades" viewBox="0 0 24 24"><path d="M4 20h16M6.5 16.5V12M12 16.5V8M17.5 16.5V4"/></symbol>
+    <symbol id="icon-exams" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.5V6M16 2.5V6"/></symbol>
+    <symbol id="icon-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.2l3 3 5.2-6"/></symbol>
+
+    <!-- Big drawings of the page covers. --dark and --light come from the page colour -->
+    <symbol id="art-today" viewBox="0 0 320 200"><circle cx="210" cy="200" r="190" fill="var(--shade)"/><circle cx="210" cy="200" r="145" fill="#dbe4ee"/><circle cx="210" cy="200" r="102" fill="#8ea8c4"/><circle cx="210" cy="200" r="60" fill="#2f4a6d"/><path d="M0 200a44 44 0 0 1 88 0z" fill="#2f4a6d"/><circle cx="44" cy="106" r="16" fill="#2f4a6d"/></symbol>
+    <symbol id="art-subjects" viewBox="0 0 320 200"><rect x="20" y="52" width="46" height="148" fill="#2f4a6d"/><rect x="20" y="74" width="46" height="12" fill="#dbe4ee"/><rect x="66" y="22" width="58" height="178" fill="#5f80a5"/><circle cx="95" cy="62" r="17" fill="#dbe4ee"/><rect x="124" y="72" width="36" height="128" fill="#dbe4ee"/><rect x="124" y="160" width="36" height="14" fill="#7391b1"/><rect x="160" y="40" width="50" height="160" fill="#7391b1"/><path d="M160 90h50M160 104h50" stroke="#dbe4ee" stroke-width="5"/><g transform="rotate(14 250 200)"><rect x="222" y="30" width="54" height="172" fill="#a8bdd3"/><path d="M222 116a27 27 0 0 1 54 0z" fill="#dbe4ee"/></g></symbol>
+    <symbol id="art-grades" viewBox="0 0 320 200"><path d="M20 200v-50a30 30 0 0 1 60 0v50z" fill="var(--shade)"/><path d="M80 200v-84a30 30 0 0 1 60 0v84z" fill="#2f4a6d"/><path d="M140 200V84a30 30 0 0 1 60 0v116z" fill="#dbe4ee"/><path d="M200 200V50a30 30 0 0 1 60 0v150z" fill="#8ea8c4"/><path d="M260 200V30h60v170z" fill="#7391b1"/><circle cx="50" cy="60" r="18" fill="#dbe4ee"/></symbol>
+    <symbol id="art-exams" viewBox="0 0 320 200"><circle cx="200" cy="112" r="142" fill="var(--shade)"/><circle cx="200" cy="112" r="104" fill="#dbe4ee"/><path d="M200 8a104 104 0 0 1 104 104H200z" fill="#8ea8c4"/><path d="M200 112V44M200 112l52 30" stroke="#2f4a6d" stroke-width="13" stroke-linecap="round"/><circle cx="200" cy="112" r="13" fill="#2f4a6d"/><path d="M0 200a50 50 0 0 1 50-50v50z" fill="#8ea8c4"/><circle cx="24" cy="92" r="17" fill="#2f4a6d"/></symbol>
+    <symbol id="art-tasks" viewBox="0 0 320 200"><g fill="var(--shade)"><circle cx="48" cy="40" r="32"/><circle cx="198" cy="40" r="32"/><circle cx="123" cy="116" r="32"/><circle cx="273" cy="116" r="32"/><circle cx="48" cy="192" r="32"/><circle cx="198" cy="192" r="32"/></g><g fill="#2f4a6d"><circle cx="123" cy="40" r="32"/><circle cx="198" cy="116" r="32"/></g><g fill="#dbe4ee"><circle cx="273" cy="40" r="32"/><circle cx="48" cy="116" r="32"/><circle cx="123" cy="192" r="32"/></g><circle cx="273" cy="192" r="32" fill="#7391b1"/><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M110 41l10 10 17-21M185 117l10 10 17-21" stroke="#dbe4ee"/><path d="M260 41l10 10 17-21M35 117l10 10 17-21" stroke="#2f4a6d"/></g></symbol>
+  </svg>
+
+  <!-- Milo's portrait. agent.js puts copies of it in the page -->
+  <template id="milo-art">
+    <svg class="milo-svg" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M10 122c0-26 20-35 50-35s50 9 50 35z" fill="#40618a"/>
+      <path d="M36 91c4 14 14 19 24 19s20-5 24-19c-7-3-15-4-24-4s-17 1-24 4z" fill="#2f4a6d"/>
+      <path d="M49 106v13M71 106v13" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="50" y="72" width="20" height="19" rx="6" fill="#2f4a6d"/>
+      <path d="M20 50C20 16 38 8 60 8s40 8 40 42" fill="none" stroke="#8a9bb0" stroke-width="7"/>
+      <rect x="25" y="18" width="70" height="62" rx="29" fill="#ffffff"/>
+      <path d="M26 42c2-17 15-24 34-24 12 0 22 3 28 10-9 3-13-1-21 2-14 5-26 1-41 12z" fill="#66768a"/>
+      <rect x="33" y="38" width="54" height="31" rx="15" fill="#263445"/>
+      <g class="milo-eyes" fill="#bcd6ee"><rect x="45" y="46" width="8" height="12" rx="4"/><rect x="67" y="46" width="8" height="12" rx="4"/></g>
+      <path class="milo-mouth" d="M55 62q5 3.5 10 0" fill="none" stroke="#bcd6ee" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="13" y="40" width="14" height="24" rx="7" fill="#5f80a5"/>
+      <rect x="93" y="40" width="14" height="24" rx="7" fill="#5f80a5"/>
+    </svg>
+  </template>
+
+
+  <!-- The first screen: sign in, or create an account (accounts.js) -->
+  <div class="wake sign-in" id="sign-in">
+    <form class="wake-note" id="sign-form">
+      <div class="milo-place"></div>
+      <h1 id="sign-title">Sign in</h1>
+      <p id="sign-text"></p>
+
+      <!-- First: a new account, or sign in? -->
+      <div class="sign-start" id="step-start" hidden>
+        <button class="button" id="start-create" type="button">Create an account</button>
+        <button class="button" id="start-sign-in" type="button">Sign in</button>
+      </div>
+      <!-- Step 1 -->
+      <label id="step-email">Email <input id="sign-email" type="email" autocomplete="username" maxlength="100" required></label>
+      <!-- Step 2 -->
+      <fieldset id="step-code" hidden disabled>
+        <label>Code <input class="sign-code" id="sign-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" title="6 digits" required></label>
+      </fieldset>
+      <!-- Step 3 -->
+      <fieldset id="step-password" hidden disabled>
+        <label>Password <input id="sign-password" type="password" maxlength="200" required></label>
+        <label id="sign-again-box">Password again <input id="sign-again" type="password" autocomplete="new-password" maxlength="200" required></label>
+        <label class="sign-show"><input id="sign-show" type="checkbox"> Show the password</label>
+        <label class="sign-show"><input id="sign-stay" type="checkbox"> <span>Keep me signed in on this laptop <small>Don't tick this if other people use your laptop login.</small></span></label>
+      </fieldset>
+
+      <p class="sign-error" id="sign-error" role="alert"></p>
+      <div class="row">
+        <button class="button" id="sign-button">Continue</button>
+        <button class="link-button" id="sign-resend" type="button" hidden>Send it again</button>
+        <button class="link-button" id="sign-forgot" type="button" hidden>I forgot my password</button>
+        <button class="link-button" id="sign-skip" type="button" hidden>Use only my password</button>
+        <button class="link-button" id="sign-change" type="button" hidden></button>
+        <button class="link-button" id="sign-back" type="button" hidden></button>
+        <button class="link-button" id="sign-guest" type="button" hidden>Open without an account</button>
+      </div>
+      <p class="sign-note" id="sign-note"></p>
+    </form>
+  </div>
+
+
+  <!-- The wake-up screen covers the site until Milo is awake (wake.js) -->
+  <div class="wake" id="wake" inert>
+    <div class="wake-note" role="status">
+      <div class="milo-place asleep" id="wake-milo"></div>
+      <h1 id="wake-title">Waking up</h1>
+      <p id="wake-text">The site opens in a moment.</p>
+      <div class="wake-bar" id="wake-bar" hidden>
+        <div class="wake-track"><div id="wake-progress"></div></div>
+        <span id="wake-percent"></span>
+      </div>
+      <div class="wake-choice" id="wake-choice" hidden>
+        <button class="button" id="wake-start" type="button"></button>
+        <button class="link-button" id="wake-skip" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- The whole site. "inert" means locked: wake.js removes it -->
+  <div id="site" inert>
+    <div class="desk">
+
+      <!-- ========== TITLE AND TABS ========== -->
+      <header class="side">
+        <h1 id="site-title">Study Helper</h1>
+        <p id="today-date"></p>
+        <p class="account">
+          <span id="account-email"></span>
+          <button class="link-button" id="sign-out" type="button">Sign out</button>
+        </p>
+        <nav class="tabs" id="tabs" aria-label="Pages">
+          <button type="button" data-page="today"><svg class="icon"><use href="#icon-today"/></svg>Today</button>
+          <button type="button" data-page="subjects"><svg class="icon"><use href="#icon-subjects"/></svg>Subjects</button>
+          <button type="button" data-page="grades"><svg class="icon"><use href="#icon-grades"/></svg>Grades</button>
+          <button type="button" data-page="exams"><svg class="icon"><use href="#icon-exams"/></svg>Exams</button>
+          <button type="button" data-page="tasks"><svg class="icon"><use href="#icon-tasks"/></svg>Tasks</button>
+        </nav>
+      </header>
+
+      <!-- ========== THE NOTEBOOK ========== -->
+      <main class="notebook">
+
+        <section id="page-today">
+          <div id="today-empty">
+            <div class="cover">
+              <svg class="art"><use href="#art-today"/></svg>
+              <h2>Your notebook is empty</h2>
+              <p>Add your subjects, exams and grades with the tabs, or just tell Milo: “I have a physics exam on Friday”.</p>
+              <button class="button" id="example-button" type="button">Fill it with example data</button>
+            </div>
+          </div>
+          <div id="today-full">
+            <div class="cover">
+              <svg class="art"><use href="#art-today"/></svg>
+              <h2 id="next-exam"></h2>
+              <p id="advice"></p>
+            </div>
+            <div class="inside today-grid">
+              <div>
+                <div class="box">
+                  <h3>Next tasks <span class="count" id="today-tasks"></span></h3>
+                  <ul class="list" id="today-task-list"></ul>
+                </div>
+                <div class="box">
+                  <h3>Average</h3>
+                  <div class="ring" id="average-ring"><strong id="today-average"></strong></div>
+                </div>
+              </div>
+              <div>
+                <div class="box">
+                  <h3>Exams coming <span class="count" id="today-exams"></span></h3>
+                  <ul class="list" id="today-exam-list"></ul>
+                </div>
+              </div>
+            </div>
+            <div class="inside end">
+              <button class="link-button" id="erase-button" type="button">Erase the notebook</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-subjects" hidden>
+
+          <!-- 1. All the subjects -->
+          <div id="subjects-list">
+            <div class="cover">
+              <svg class="art"><use href="#art-subjects"/></svg>
+              <h2>Subjects</h2>
+              <form id="subject-form" class="form">
+                <label>New subject <input id="subject-text" required maxlength="30"></label>
+                <button class="button">Add subject</button>
+              </form>
+            </div>
+            <div class="inside">
+              <div class="subject-ideas" id="subject-ideas"></div>
+              <div class="folder-cards" id="subject-cards"></div>
+            </div>
+          </div>
+
+          <!-- 2. One subject, with its chapters (folders from the laptop) -->
+          <div id="subject-view" hidden>
+            <div class="cover">
+              <svg class="art"><use href="#art-subjects"/></svg>
+              <button class="link-button" id="subjects-back" type="button">All subjects</button>
+              <h2 id="subject-name"></h2>
+              <form id="rename-form" class="form" hidden>
+                <label>New name <input id="rename-text" required maxlength="30"></label>
+                <button class="button">Save name</button>
+              </form>
+              <div class="row">
+                <button class="button" id="add-folder" type="button">Add a folder from my laptop</button>
+                <button class="link-button" id="add-files" type="button">Add single files</button>
+                <span id="copying" role="status"></span>
+              </div>
+            </div>
+            <input id="folder-input" type="file" webkitdirectory multiple hidden>
+            <input id="files-input" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.odp,.txt,.md,.csv,image/*" hidden>
+            <div class="inside">
+              <div id="folder-list"></div>
+              <div class="row">
+                <button class="link-button" id="subject-rename" type="button">Rename subject</button>
+                <button class="link-button" id="subject-delete" type="button">Delete subject</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Reading one file of a chapter -->
+          <div id="reader" hidden>
+            <div class="cover small">
+              <button class="link-button" id="reader-back" type="button">Back</button>
+              <h2 id="reader-title"></h2>
+              <div class="row reader-tools">
+                <button class="link-button" id="reader-save" type="button">Save a copy</button>
+              </div>
+            </div>
+            <div class="inside">
+              <div class="row page-tools">
+                <button class="button light" id="full-open" type="button">Full page</button>
+                <button class="button" id="full-close" type="button">Close full page</button>
+                <button class="link-button" id="page-back" type="button">Previous</button>
+                <span id="page-number"></span>
+                <button class="link-button" id="page-next" type="button">Next</button>
+                <button class="link-button" id="zoom" type="button">Zoom in</button>
+              </div>
+              <div id="reader-content"></div>
+            </div>
+          </div>
+
+        </section>
+
+        <section id="page-grades" hidden>
+          <div class="cover">
+            <svg class="art"><use href="#art-grades"/></svg>
+            <h2>Average: <span id="average"></span></h2>
+            <form id="grade-form" class="form">
+              <label>Subject <input id="grade-subject" required maxlength="30"></label>
+              <label class="small">Grade / 20 <input id="grade-value" type="number" min="0" max="20" step="0.01" required></label>
+              <label class="small">Coefficient <input id="grade-coefficient" type="number" min="0.5" max="20" step="0.5" value="1" required></label>
+              <button class="button">Add grade</button>
+            </form>
+          </div>
+          <div class="inside"><ul class="list" id="grade-list"></ul></div>
+        </section>
+
+        <section id="page-exams" hidden>
+          <div class="cover">
+            <svg class="art"><use href="#art-exams"/></svg>
+            <h2>Exam countdown</h2>
+            <form id="exam-form" class="form">
+              <label>Subject <input id="exam-subject" required maxlength="30"></label>
+              <label class="medium">Date <input id="exam-date" type="date" required></label>
+              <button class="button">Add exam</button>
+            </form>
+          </div>
+          <div class="inside"><ul class="list" id="exam-list"></ul></div>
+        </section>
+
+        <section id="page-tasks" hidden>
+          <div class="cover">
+            <svg class="art"><use href="#art-tasks"/></svg>
+            <h2>To do</h2>
+            <form id="task-form" class="form">
+              <label>Task <input id="task-text" required maxlength="100"></label>
+              <label class="medium">Day (optional) <input id="task-date" type="date"></label>
+              <button class="button">Add task</button>
+            </form>
+          </div>
+          <div class="inside"><ul class="list" id="task-list"></ul></div>
+        </section>
+
+      </main>
+    </div>
+
+
+    <!-- ========== MILO: the chat, and the button that opens and closes it ========== -->
+    <aside class="agent" id="agent" aria-label="Chat with the AI assistant">
+      <div class="agent-head">
+        <div class="milo-place" id="agent-milo"></div>
+        <div>
+          <h2 id="agent-title"></h2>
+          <p class="agent-status" id="agent-status"></p>
+        </div>
+        <button class="link-button" id="agent-close" type="button">Close</button>
+      </div>
+
+      <div class="agent-body">
+        <button class="button" id="ai-button" type="button" hidden>Turn on my real AI (free, 663 MB download)</button>
+
+        <div class="chat-tools">
+          <button class="link-button" id="new-chat" type="button">New chat</button>
+          <button class="link-button" id="history-button" type="button">History</button>
+          <button class="link-button" id="agent-size" type="button">Make it bigger</button>
+        </div>
+
+        <!-- The chat -->
+        <div class="chat-view" id="chat-view">
+          <div class="chat" id="chat" aria-live="polite"></div>
+
+          <!-- Things to ask Milo (see ideas.js) -->
+          <div class="ideas" id="ideas"></div>
+
+          <label class="think" id="think-label" hidden>
+            <input type="checkbox" id="think-harder"> Think harder (slower)
+          </label>
+
+          <button class="link-button" id="ai-size" type="button" hidden>Use the smarter AI (663 MB download)</button>
+
+          <form class="ask" id="ask-form">
+            <label class="hidden-label" for="ask-text">Your message</label>
+            <input id="ask-text" autocomplete="off" maxlength="2000" required>
+            <button class="button" id="ask-send">Send</button>
+            <button class="button" id="ask-stop" type="button" hidden>Stop</button>
+          </form>
+        </div>
+
+        <!-- The list of old chats -->
+        <section class="history" id="history" aria-label="Your chats" hidden>
+          <p id="history-empty">No chats yet. Write to me, and the chat will be saved here.</p>
+          <ul id="chat-list"></ul>
+          <button class="link-button" id="delete-all" type="button">Delete all chats</button>
+          <p class="history-note">Chats are saved only in this browser.</p>
+        </section>
+      </div>
+    </aside>
+
+    <button class="milo-button" id="agent-open" type="button" aria-expanded="false" aria-controls="agent">
+      <span class="milo-place" id="button-milo"></span>
+      <span class="milo-name" id="agent-open-text"></span>
+      <span class="milo-dot" id="milo-dot" hidden></span>
+    </button>
+
+    <!-- Small message after each change, with an Undo button -->
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" id="undo-button">Undo</button>
+    </div>
+
+  </div>
+
+  <!-- The order matters: each file uses the ones before it -->
+  <script src="codes/settings.js"></script>
+  <script src="codes/data.js"></script>
+  <script src="codes/pages.js"></script>
+  <script src="codes/format.js"></script>
+  <script src="codes/permission.js"></script>
+  <script src="codes/local-ai.js"></script>
+  <script src="codes/chats.js"></script>
+  <script src="codes/files.js"></script>
+  <script src="codes/pictures.js"></script>
+  <script src="codes/subjects.js"></script>
+  <script src="codes/study.js"></script>
+  <script src="codes/wake.js"></script>
+  <script src="codes/accounts.js"></script>
+  <script src="codes/ideas.js"></script>
+  <script src="codes/agent.js"></script>
+</body>
+</html>

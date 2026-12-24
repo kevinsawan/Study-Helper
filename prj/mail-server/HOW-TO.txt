@@ -1,0 +1,36 @@
+HOW TO SWITCH ON THE EMAIL CODES (about 5 minutes, free)
+
+A website in a folder can't send emails. So we use a small server on
+Google's computers. It sends the codes from your own Gmail address.
+Use a personal Gmail account: a school account may block this.
+
+1. Open https://script.google.com and sign in with your Google account.
+2. Click "New project".
+3. Delete everything in the file Code.gs there. Then copy everything from
+   the file Code.gs in this folder, and paste it.
+4. Click the "Save" icon (the small disk).
+5. Click "Deploy" (at the top right), then "New deployment".
+6. Next to "Select type", click the small wheel and choose "Web app".
+7. Execute as: Me
+   Who has access: Anyone
+   Then click "Deploy".
+8. Click "Authorize access" and choose your account.
+   Google says "Google hasn't verified this app". That's normal: you made
+   the app yourself. Click "Advanced", then "Go to ... (unsafe)", then "Allow".
+9. Copy the "Web app URL". It ends with /exec
+10. Open the file codes/settings.js with Notepad and paste it between the
+    two quotes:
+       const MAIL_SERVER = "https://script.google.com/macros/s/.../exec";
+    Save the file and reload the site.
+
+TO TEST IT: open the Web app URL in your browser. It must say
+"The mail server of Study Helper works."
+
+IF YOU CHANGE Code.gs LATER: paste it again, then Deploy > Manage
+deployments > the pencil > Version: New version > Deploy.
+
+GOOD TO KNOW
+- Google allows about 100 emails a day for a normal account.
+- The person who gets the code sees your Gmail address.
+- Don't share the Web app URL. Somebody could use it to send codes.
+- To stop it: Deploy > Manage deployments > Archive.
