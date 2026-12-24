@@ -91,7 +91,8 @@ function startNewChat() {
 }
 
 function sayHello() {
-  const hello = greeting();
+  const hello = greeting() +
+    (brain === "online" ? " My AI is on the internet, so don't write private information here." : "");
   showInChat(create("p", hello, "message agent-reply"));
   conversation.push({ role: "assistant", content: hello });
 }

@@ -621,6 +621,10 @@ async function findBrain() {
   }
 
   localModel = window.claude ? "" : await findLocalModel();
+  if (await isOnlineReady()) {
+    setBrain("online");     // no download. The local AI is only for problems
+    return;
+  }
   setBrain("simple");
   if (localModel && wasLocalUsed(localModel)) {
     localLoading = wakeUpLocalAI();
@@ -969,7 +973,8 @@ function findLesson(message, isOpening) {
 // The small AI can't remember a whole subject, so it gets the open page,
 // or the beginning of up to 3 files.
 async function readLesson(lesson, showText) {
-  const maxTokens = lessonTokens;     // depends on this computer, see local-ai.js
+  // The AI on this computer can't read much at once (see local-ai.js)
+  const maxTokens = brain === "online" ? 2500 : lessonTokens;
   if (isReading() && lesson.kind === "file" && lesson.files[0].id === openFileId) {
     const page = await getOpenPage();
     await picturesToText(page, showText);
@@ -1025,6 +1030,10 @@ async function askAI(instructions, message, showText) {
     return result.text;
   }
 
+  if (brain === "online") {
+    return await chatOnlineAI(instructions, message + notebookFor(message), showText, stopper.signal);
+  }
+
   const text = await chatLocalAI(instructions, message + notebookFor(message), showText, stopper.signal);
   return stopper.signal.aborted ? text + "\n\nStopped." : text;
 }
@@ -1039,7 +1048,7 @@ function writeChatInstructions() {
     "If you are not sure, say so. Keep it suitable for school. If the student is in serious distress, be kind and suggest an adult they trust.",
     "You can't change the notebook yourself. For a change, tell them to write it like: Physics exam on 14 January.",
     "Write math as plain text (x²), not LaTeX.",
-    brain === "claude" ? ideasRule : ""
+    brain === "local" ? "" : ideasRule     // the small AI would be slower with it
   ].join("\n").trim();
 }
 
@@ -1603,6 +1612,9 @@ async function handleError(error, message) {
   }
 
   let problem = "Claude didn't answer. Try again in a moment.";
+  if (brain === "online") {
+    problem = "My online AI didn't answer. Check your internet connection and try again.";
+  }
   if (error.code === "images_unavailable" || error.code === "image_rejected") {
     problem = "I can't open this picture. Try a clearer or smaller photo, or copy the text in the chat.";
   }
@@ -1625,6 +1637,12 @@ async function handleError(error, message) {
   } else if (error.code === "sampling_disabled" || error.code === "capability_disabled") {
     problem = "Claude is not available for this account, so I only understand basic requests.";
     setBrain("simple");
+  } else if (error.code === "day_limit") {
+    setBrain("simple");
+    problem = "My free online answers are finished for today. They come back tomorrow." +
+      (localModel ? " If you don't want to wait, click **" + get("ai-button").textContent + "** at the top of this chat." : "");
+  } else if (error.code === "slow_down") {
+    problem = "You sent me many messages. Wait a little, then try again.";
   } else if (error.code === "rate_limited") {
     problem = "The usage limit of Claude is reached for now. Try again later.";
   } else if (error.code === "session_expired") {
