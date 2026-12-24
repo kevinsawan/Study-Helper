@@ -99,6 +99,7 @@ function showToday() {
 
   get("today-empty").hidden = !isEmpty;
   get("today-full").hidden = isEmpty;
+  get("erase-button").hidden = isEmpty;
 
   get("next-exam").textContent = exams.length > 0
     ? exams[0].subject + " exam " + countdown(daysUntil(exams[0].date))

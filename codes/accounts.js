@@ -1,8 +1,9 @@
 // ============================================================
 // accounts.js : the sign-in screen, and the accounts.
 //
-// This site has no server, so the accounts are saved in the browser.
-// The names in the storage look like a folder:
+// Without a server, the accounts are saved in the browser. With a server,
+// they are in a database (see online-accounts.js), and this browser only
+// keeps a copy. The names in the storage look like a folder:
 //
 //   accounts/list          the emails and the password codes
 //   accounts/stay          who asked to stay signed in on this laptop
@@ -19,6 +20,7 @@
 // ============================================================
 
 let account = null;     // the account that is open: { id, email, salt, hash, rounds, isChecked }
+                        // or, with a server: { id, email, isOnline, device }
 
 let accountIsOpen;     // a function, called when somebody has signed in
 const waitForAccount = new Promise(function (resolve) {
@@ -132,19 +134,25 @@ async function changePassword(email, password) {
   return changed;
 }
 
-// Load everything that belongs to this account, and nothing else
-function openAccount(found) {
+// Load everything that belongs to this account, and nothing else.
+// notebook is the text that came from the server, if there is one.
+function openAccount(found, notebook) {
   account = found;
   try {
     sessionStorage.setItem("account", found.id);     // a refresh of this tab doesn't ask again
   } catch (error) {
     // not important: the site asks again
   }
-  data = loadData();
+  data = notebook ? readNotebook(notebook) : loadData();
+  if (found.isOnline) {
+    save(inAccount("notebook"), JSON.stringify(data));     // the copy for when there is no internet
+    saveOnlineState();
+  }
   undoList = [];
   startPages();
   cleanStorage().catch(console.error);
   get("account-email").textContent = found.email;
+  get("delete-account").hidden = found.id === "guest";
   get("sign-in").hidden = true;
   get("wake").inert = false;
   accountIsOpen();
@@ -166,10 +174,37 @@ function staySignedIn(wantsToStay) {
 }
 
 // The page starts again, so nothing of this account stays in the memory
-function signOut() {
+async function signOut() {
+  get("sign-out").disabled = true;
+  if (account.isOnline) {
+    await leaveOnline();
+  }
   staySignedIn(false);
   sessionStorage.removeItem("account");
   sessionStorage.removeItem("milo-open-chat");
+  location.reload();
+}
+
+// Delete the account for ever, with everything that belongs to it
+async function deleteMyAccount(password) {
+  if (account.isOnline) {
+    await deleteOnline(password);
+  } else if (await hashPassword(password, account.salt, account.rounds) !== account.hash) {
+    throw new Error("Wrong password.");
+  }
+  const mine = inAccount("");
+  await deleteFilesOf(mine);
+  for (const name of Object.keys(localStorage)) {
+    if (name.startsWith(mine)) {
+      localStorage.removeItem(name);
+    }
+  }
+  localStorage.setItem("accounts/list", JSON.stringify(readAccounts().filter(function (one) {
+    return one.id !== account.id;
+  })));
+  staySignedIn(false);
+  sessionStorage.clear();
+  account = null;     // so nothing is saved again when the page closes
   location.reload();
 }
 
@@ -255,10 +290,37 @@ function waitToSendAgain() {
 
 
 // ---------- 6. The screen ----------
+
+// What the steps do when the accounts are only in this browser.
+// With a server, we use onlineActions instead: the same names.
+const localActions = {
+  sendCode: function (email) {
+    return askMailServer({ action: "send", email: email });
+  },
+  checkCode: async function (email, code) {
+    await askMailServer({ action: "check", email: email, code: code });
+    return Boolean(findAccount(email));
+  },
+  create: async function (email, password) {
+    return { account: await createAccount(email, password) };
+  },
+  "sign-in": async function (email, password) {
+    return { account: await signIn(email, password) };
+  },
+  forgot: async function (email, password) {
+    return { account: await changePassword(email, password) };
+  }
+};
+
+const isOnlineSite = ACCOUNT_SERVER !== "";
+const accountActions = isOnlineSite ? onlineActions : localActions;
+const hasCodes = isOnlineSite || MAIL_SERVER !== "";
+
 // step is "start", "email", "code", "create", "sign-in" or "forgot"
 
 let step = "start";
 let choice = "sign-in";     // what the student chose on the first screen: "create" or "sign-in"
+let wantsNewPassword = false;     // "I forgot my password", so ask for a new one after the code
 
 const stepTexts = {
   start: { title: "Welcome", button: "" },
@@ -289,13 +351,15 @@ function showStep(name) {
     "sign-in": (emailIsChecked ? "Your email is checked. " : "") + "Now write your password.",
     forgot: "Your email is checked, so you can choose a new password."
   }[name];
-  get("sign-note").textContent = isStart ? "Accounts are saved only in this browser, on this computer."
+  get("sign-note").textContent = isStart
+    ? (isOnlineSite ? "Your account works on every computer." : "Accounts are saved only in this browser, on this computer.")
     : isNew ? "At least 8 characters. Use a password that you don't use on other sites."
       : name !== "email" ? ""
-        : MAIL_SERVER ? "We send you a code, to check that the email is yours."
+        : hasCodes ? "We send you a code, to check that the email is yours."
           : window.claude ? "This online version can't send emails, so there is no code here."
             : "The email codes are not switched on yet. See mail-server/HOW-TO.txt.";
 
+  get("sign-privacy").hidden = !(isOnlineSite && choice === "create" && (name === "email" || name === "create"));
   get("step-start").hidden = !isStart;
   get("step-email").hidden = isStart;
   get("sign-button").hidden = isStart;
@@ -311,9 +375,9 @@ function showStep(name) {
   get("sign-back").textContent = name === "email" ? "Back" : "Change the email";
   get("sign-change").hidden = true;     // shown when the choice was wrong
   get("sign-resend").hidden = name !== "code";
-  get("sign-forgot").hidden = !(name === "sign-in" && emailIsChecked);
+  get("sign-forgot").hidden = !(name === "sign-in" && (emailIsChecked || isOnlineSite));
   // An account from before the codes can have an email that doesn't exist
-  get("sign-skip").hidden = !(name === "code" && found && !found.isChecked);
+  get("sign-skip").hidden = isOnlineSite || !(name === "code" && found && !found.isChecked);
 
   get("sign-error").textContent = "";
   get("sign-code").value = "";
@@ -331,11 +395,15 @@ function showStep(name) {
 
 function choose(name) {
   choice = name;
+  wantsNewPassword = false;
   showStep("email");
 }
 
 // "Create" with an email that has an account, or "Sign in" with one that has none
 function checkChoice(email) {
+  if (isOnlineSite) {
+    return;     // the server tells us, but only after the code
+  }
   const found = findAccount(email);
   if (choice === "create" && found) {
     get("sign-change").textContent = "Sign in";
@@ -356,30 +424,54 @@ async function doStep() {
 
   if (step === "email") {
     emailIsChecked = false;
+    ticket = "";
     checkChoice(email);
-    if (MAIL_SERVER) {
-      await askMailServer({ action: "send", email: email });
-      showStep("code");
-      waitToSendAgain();
+    if (isKnownHere(email)) {
+      showStep("sign-in");     // this browser already checked this email
+    } else if (hasCodes) {
+      await sendTheCode(email);
     } else {
       showStep(choice);
     }
     return;
   }
   if (step === "code") {
-    await askMailServer({ action: "check", email: email, code: get("sign-code").value });
+    const exists = await accountActions.checkCode(email, get("sign-code").value);
     emailIsChecked = true;
-    showStep(choice);
+    afterTheCode(exists);
     return;
   }
 
   if (step !== "sign-in" && password !== get("sign-again").value) {
     throw new Error("The two passwords are different.");
   }
-  const actions = { create: createAccount, "sign-in": signIn, forgot: changePassword };
-  openAccount(await actions[step](email, password));
-  staySignedIn(get("sign-stay").checked);
+  const wantsToStay = get("sign-stay").checked;
+  const opened = await accountActions[step](email, password, wantsToStay);
+  openAccount(opened.account, opened.notebook);
+  staySignedIn(wantsToStay);
   get("sign-form").reset();     // the password doesn't stay on the page
+}
+
+async function sendTheCode(email) {
+  await accountActions.sendCode(email);
+  showStep("code");
+  waitToSendAgain();
+}
+
+// The email is yours. Now: a new password, the password, or a new account?
+function afterTheCode(exists) {
+  if (wantsNewPassword && exists) {
+    showStep("forgot");
+    return;
+  }
+  const wasWrong = choice !== (exists ? "sign-in" : "create");
+  choice = exists ? "sign-in" : "create";
+  showStep(choice);
+  if (wasWrong) {
+    get("sign-text").textContent = exists
+      ? "You already have an account with this email. Write its password."
+      : "There is no account with this email yet. Choose a password to create it.";
+  }
 }
 
 get("sign-form").addEventListener("submit", async function (event) {
@@ -395,9 +487,12 @@ get("sign-form").addEventListener("submit", async function (event) {
   } catch (error) {
     console.error(error);
     account = null;
+    if (error.code === "no_ticket") {
+      showStep("email");     // the check of the email is too old: start again
+    }
     get("sign-error").textContent = error.message;
     // No internet? You can still open your own notebook with your password
-    if (error.isDown && findAccount(cleanEmail(get("sign-email").value))) {
+    if (error.isDown && !isOnlineSite && findAccount(cleanEmail(get("sign-email").value))) {
       get("sign-skip").hidden = false;
     }
   }
@@ -408,7 +503,7 @@ get("sign-resend").addEventListener("click", async function () {
   get("sign-error").textContent = "";
   get("sign-resend").disabled = true;
   try {
-    await askMailServer({ action: "send", email: cleanEmail(get("sign-email").value) });
+    await accountActions.sendCode(cleanEmail(get("sign-email").value));
     waitToSendAgain();
   } catch (error) {
     get("sign-error").textContent = error.message;
@@ -432,8 +527,21 @@ get("sign-skip").addEventListener("click", function () {
   emailIsChecked = false;
   showStep("sign-in");
 });
-get("sign-forgot").addEventListener("click", function () {
-  showStep("forgot");
+get("sign-forgot").addEventListener("click", async function () {
+  if (emailIsChecked) {
+    showStep("forgot");
+    return;
+  }
+  // This browser is known, so there was no code yet: send one now
+  get("sign-error").textContent = "";
+  get("sign-forgot").disabled = true;
+  try {
+    wantsNewPassword = true;
+    await sendTheCode(cleanEmail(get("sign-email").value));
+  } catch (error) {
+    get("sign-error").textContent = error.message;
+  }
+  get("sign-forgot").disabled = false;
 });
 get("sign-show").addEventListener("change", function () {
   const type = get("sign-show").checked ? "text" : "password";
@@ -444,6 +552,28 @@ get("sign-guest").addEventListener("click", function () {
   openAccount({ id: "guest", email: "Not saved" });
 });
 get("sign-out").addEventListener("click", signOut);
+
+// "Delete my account" asks for the password, in a small window
+get("delete-account").addEventListener("click", function () {
+  get("delete-form").reset();
+  get("delete-error").textContent = "";
+  get("delete-dialog").showModal();
+});
+get("delete-cancel").addEventListener("click", function () {
+  get("delete-dialog").close();
+});
+get("delete-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  get("delete-button").disabled = true;
+  get("delete-error").textContent = "";
+  try {
+    await deleteMyAccount(get("delete-password").value);
+  } catch (error) {
+    console.error(error);
+    get("delete-error").textContent = error.message;
+  }
+  get("delete-button").disabled = false;
+});
 
 
 // ---------- 7. Start ----------
@@ -460,7 +590,9 @@ function startAccounts() {
   const open = readAccounts().find(function (one) {
     return one.id === id;
   });
-  if (open) {
+  if (open && open.isOnline && isOnlineSite) {
+    openOnlineAccount(open);
+  } else if (open && !isOnlineSite) {
     openAccount(open);
   } else {
     showStep("start");

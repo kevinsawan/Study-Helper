@@ -81,6 +81,16 @@
         <button class="link-button" id="sign-guest" type="button" hidden>Open without an account</button>
       </div>
       <p class="sign-note" id="sign-note"></p>
+      <details class="sign-privacy" id="sign-privacy" hidden>
+        <summary>What is saved online?</summary>
+        <ul>
+          <li><strong>Online:</strong> your email and your notebook (grades, exams, tasks, names of subjects and chapters, what Milo remembers about you). The person who made this site can read them, so don't write private things.</li>
+          <li><strong>Only in this browser:</strong> your chapter files and your chats. But your messages to Milo go to an online AI.</li>
+          <li><strong>Never saved:</strong> your password.</li>
+          <li>You can delete everything at any time, with "Delete my account" on the Today page.</li>
+          <li>If you are under 16, ask a parent first.</li>
+        </ul>
+      </details>
     </form>
   </div>
 
@@ -113,6 +123,7 @@
         <p id="today-date"></p>
         <p class="account">
           <span id="account-email"></span>
+          <span class="sync-text" id="sync-text" role="status"></span>
           <button class="link-button" id="sign-out" type="button">Sign out</button>
         </p>
         <nav class="tabs" id="tabs" aria-label="Pages">
@@ -160,9 +171,10 @@
                 </div>
               </div>
             </div>
-            <div class="inside end">
-              <button class="link-button" id="erase-button" type="button">Erase the notebook</button>
-            </div>
+          </div>
+          <div class="inside end row">
+            <button class="link-button" id="erase-button" type="button">Erase the notebook</button>
+            <button class="link-button" id="delete-account" type="button">Delete my account</button>
           </div>
         </section>
 
@@ -344,6 +356,20 @@
 
   </div>
 
+  <!-- "Delete my account" asks for the password -->
+  <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-title">
+    <form id="delete-form">
+      <h2 id="delete-title">Delete your account?</h2>
+      <p>Your notebook, your chapter files and your chats are deleted for ever. Your own files on the laptop don't change.</p>
+      <label>Your password <input id="delete-password" type="password" autocomplete="current-password" maxlength="200" required></label>
+      <p class="sign-error" id="delete-error" role="alert"></p>
+      <div class="row">
+        <button class="button danger" id="delete-button">Delete everything</button>
+        <button class="link-button" id="delete-cancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- The order matters: each file uses the ones before it -->
   <script src="codes/settings.js"></script>
   <script src="codes/data.js"></script>
@@ -352,6 +378,7 @@
   <script src="codes/permission.js"></script>
   <script src="codes/local-ai.js"></script>
   <script src="codes/online-ai.js"></script>
+  <script src="codes/online-accounts.js"></script>
   <script src="codes/chats.js"></script>
   <script src="codes/files.js"></script>
   <script src="codes/pictures.js"></script>

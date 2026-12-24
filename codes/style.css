@@ -384,6 +384,10 @@ input[type="checkbox"] {
   padding-top: 0;
 }
 
+#today-empty:not([hidden]) ~ .inside.end {
+  padding-top: 1.75rem;
+}
+
 .today-grid {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -1495,6 +1499,72 @@ input[type="checkbox"] {
 
 .account span {
   display: block;
+}
+
+/* Only when the notebook couldn't be saved online */
+.sync-text {
+  font-weight: 700;
+}
+
+.sync-text:empty {
+  display: none !important;
+}
+
+/* What is saved online, before you create an account */
+.sign-privacy {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.sign-privacy summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sign-privacy ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.sign-privacy li {
+  margin-bottom: 0.35rem;
+}
+
+/* The small window that deletes an account */
+.delete-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.75rem;
+  border: 1px solid #8590a2;
+  border-radius: 14px;
+  color: var(--ink);
+}
+
+.delete-dialog::backdrop {
+  background: rgba(10, 18, 32, 0.45);
+}
+
+.delete-dialog h2 {
+  margin-bottom: 0.6rem;
+  font-size: 1.7rem;
+}
+
+.delete-dialog label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 500;
+}
+
+.delete-dialog .row {
+  margin-top: 1.1rem;
+}
+
+.button.danger {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+.button.danger:hover {
+  background: color-mix(in srgb, var(--red), black 18%);
 }
 
 .wake-bar {

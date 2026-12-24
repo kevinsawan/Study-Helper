@@ -351,7 +351,9 @@ async function openFile(id) {
   try {
     const file = await loadFile(id);
     if (!file) {
-      box.textContent = "This file is not in this browser any more. Add its folder again.";
+      box.textContent = account.isOnline
+        ? "This file is only in the browser where you added it. To read it here, add its folder again."
+        : "This file is not in this browser any more. Add its folder again.";
       return;
     }
     const pdf = kind === "pdf" ? await openPdf(file) : null;

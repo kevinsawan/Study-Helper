@@ -39,10 +39,20 @@ function normalLook() {
   };
 }
 
+// The copy in this browser
 function loadData() {
+  try {
+    return readNotebook(localStorage.getItem(inAccount("notebook")));
+  } catch (error) {
+    return emptyData();     // the browser blocks the storage
+  }
+}
+
+// Turn the saved text into our data, and bring old versions up to date
+function readNotebook(text) {
   let loaded = emptyData();
   try {
-    const saved = JSON.parse(localStorage.getItem(inAccount("notebook")));
+    const saved = JSON.parse(text);
     // { ...a, ...b } mixes two objects, so a missing list becomes an empty one
     loaded = { ...loaded, ...saved };
     loaded.look = { ...normalLook(), ...loaded.look };
@@ -55,7 +65,7 @@ function loadData() {
       loaded.look.note = normalLook().note;
     }
   } catch (error) {
-    // nothing saved, or the browser blocks the storage
+    // nothing saved, or not correct
   }
 
   // Older versions had no ids: give one to every item that needs it
@@ -80,6 +90,7 @@ function saveData() {
   } catch (error) {
     // some browsers block the storage: the site still works until you close it
   }
+  uploadLater();     // only for online accounts (see online-accounts.js)
 }
 
 // Call this BEFORE changing the data, so we can go back
@@ -104,10 +115,20 @@ function undo() {
 // "s4" (subject), "f5" (chapter, a folder), "c6" (file) or "n7" (note).
 // The agent uses the ids to find the right one.
 
+// With an online account, two computers can both make a "t12". So we add 4
+// random letters, like "t12xkqpa", and the ids are always different.
 function newId(letter) {
-  const id = letter + data.nextId;
+  const id = letter + data.nextId + (account && account.isOnline ? "x" + randomLetters(4) : "");
   data.nextId = data.nextId + 1;
   return id;
+}
+
+function randomLetters(count) {
+  let text = "";
+  for (let i = 0; i < count; i++) {
+    text = text + String.fromCharCode(97 + Math.floor(Math.random() * 26));     // 97 is "a"
+  }
+  return text;
 }
 
 function addGrade(subject, grade, coefficient) {
@@ -142,14 +163,14 @@ function addSubject(name) {
 
 // Dates like "2027-01-14" can be compared like normal text.
 // Tasks without a date go to the end.
-function sortByDate() {
+function sortByDate(notebook = data) {
   function compare(a, b) {
     const first = a.date || "9999";
     const second = b.date || "9999";
     return first === second ? 0 : first < second ? -1 : 1;
   }
-  data.exams.sort(compare);
-  data.tasks.sort(compare);
+  notebook.exams.sort(compare);
+  notebook.tasks.sort(compare);
 }
 
 const listNames = ["grades", "exams", "tasks", "subjects", "notes"];

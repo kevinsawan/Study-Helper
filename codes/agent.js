@@ -514,7 +514,7 @@ function writeInstructions() {
     "WHAT YOU CAN DO",
     "- INSIDE the website you are free: subjects, chapters, grades, exams, tasks, pages, colours, names and your notes. Change them only when the message asks for it or clearly needs it.",
     "- OUTSIDE the website you need permission. Your tools for that are: " + outsideNames() + ". Call the tool directly: a card asks the student. Don't ask a second time in your text. If the answer is no, accept it and continue without it.",
-    "- You can't see or change the student's account. They sign out with the button under the title. Never ask for a password.",
+    "- You can't see or change the student's account. They sign out with the button under the title, and delete their account with the button on the Today page. Never ask for a password.",
     "- Nothing else is possible: no messages, no accounts, no purchases, no other files. If asked, say so in one sentence and offer what you can do.",
     "",
     "HOW YOU WORK",

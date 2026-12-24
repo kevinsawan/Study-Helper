@@ -52,6 +52,19 @@ async function loadFile(id) {
   });
 }
 
+// Used when an account is deleted. "mine" is like "accounts/a1/"
+async function deleteFilesOf(mine) {
+  const storage = await openStorage();
+  return new Promise(function (resolve, reject) {
+    const change = storage.transaction("files", "readwrite");
+    change.objectStore("files").delete(IDBKeyRange.bound(mine, mine + "\uffff"));
+    change.oncomplete = resolve;
+    change.onerror = function () {
+      reject(change.error);
+    };
+  });
+}
+
 // When you delete a file, its copy stays for a while, so Undo works.
 // The next time you sign in, we remove the files that your account doesn't
 // use any more. We never touch the files of another account.
