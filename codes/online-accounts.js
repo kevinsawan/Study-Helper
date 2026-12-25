@@ -7,7 +7,7 @@
 // this browser (see accounts.js).
 //
 // This browser always keeps a copy of the notebook too, so nothing is
-// lost when the internet stops. Your files and chats are only here.
+// lost when the internet stops. Your chats are only here.
 // ============================================================
 
 const ACCOUNT_SERVER = AI_SERVER ? new URL("/account", AI_SERVER).href : "";
@@ -274,6 +274,7 @@ function useNotebookOf(answer) {
     undoList = [];
     save(inAccount("notebook"), JSON.stringify(data));
     showEverything();
+    sendFiles();     // maybe there are new files too
     showNotice("Your notebook was changed on another computer. " +
       (hasNews ? "I put the two together." : "This is the newest one."));
   }

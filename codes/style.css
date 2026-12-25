@@ -394,6 +394,24 @@ input[type="checkbox"] {
   gap: 0 1.5rem;
 }
 
+/* When this page is narrow (small screen, or the chat is open), the two
+   columns become equal, and then only one column */
+#page-today {
+  container-type: inline-size;
+}
+
+@container (max-width: 1150px) {
+  .today-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 900px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .today-grid h3 {
   margin: 1.75rem 0 0.75rem;
 }

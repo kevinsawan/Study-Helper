@@ -187,7 +187,7 @@ function drawFile(doc) {
 
   const open = create("button", withoutEnding(doc.name), "file-name main");
   open.type = "button";
-  open.appendChild(create("small", fileSize(doc.size)));
+  open.appendChild(create("small", fileSize(doc.size) + onlineText(doc)));
   open.addEventListener("click", function () {
     openFile(doc.id);
   });
@@ -280,6 +280,8 @@ async function addFromLaptop(fileList) {
     await saveFiles(toSave);
     undoList.push(before);
     saveData();
+    refusedFiles.clear();     // try again: maybe there is space now
+    sendFiles();     // only for online accounts (see online-files.js)
     const skipped = all.length - files.length;
     showNotice("Chapter " + folder.name + ": " + countText(files.length, "file") + " added." +
       (skipped > 0 ? " Skipped " + countText(skipped, "other file") + "." : "") + heicHelp);
@@ -352,7 +354,7 @@ async function openFile(id) {
     const file = await loadFile(id);
     if (!file) {
       box.textContent = account.isOnline
-        ? "This file is only in the browser where you added it. To read it here, add its folder again."
+        ? whyNotHere(doc)
         : "This file is not in this browser any more. Add its folder again.";
       return;
     }
@@ -393,7 +395,7 @@ async function openFile(id) {
   } catch (error) {
     console.error(error);
     if (openFileId === id) {
-      box.textContent = error.name === "PasswordException"
+      box.textContent = error.isOffline ? error.message : error.name === "PasswordException"
         ? "This PDF has a password, so it can't be shown here."
         : "This file can't be opened. It may be damaged.";
     }

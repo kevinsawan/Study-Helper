@@ -39,7 +39,17 @@ async function saveFiles(list) {
   });
 }
 
+// The file from this browser or, with an online account, from the server
 async function loadFile(id) {
+  const here = await loadFileHere(id);
+  const doc = findItem(id);
+  if (!account.isOnline || !doc || (here && here.size === doc.size)) {
+    return here;
+  }
+  return await downloadFile(doc) || here;
+}
+
+async function loadFileHere(id) {
   const storage = await openStorage();
   return new Promise(function (resolve, reject) {
     const request = storage.transaction("files").objectStore("files").get(inAccount(id));
@@ -130,6 +140,15 @@ function fileKind(name) {
     return undefined;     // hidden files made by Word or Windows
   }
   return fileKinds[name.split(".").pop().toLowerCase()];
+}
+
+// The type that the browser needs to show a file
+function fileType(name) {
+  const types = {
+    pdf: "application/pdf", png: "image/png", gif: "image/gif", webp: "image/webp", bmp: "image/bmp",
+    jpg: "image/jpeg", jpeg: "image/jpeg", jfif: "image/jpeg"
+  };
+  return types[name.split(".").pop().toLowerCase()] || "";
 }
 
 function withoutEnding(name) {

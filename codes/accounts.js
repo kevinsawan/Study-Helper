@@ -151,6 +151,7 @@ function openAccount(found, notebook) {
   undoList = [];
   startPages();
   cleanStorage().catch(console.error);
+  sendFiles();     // only for online accounts
   get("account-email").textContent = found.email;
   get("delete-account").hidden = found.id === "guest";
   get("sign-in").hidden = true;

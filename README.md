@@ -24,14 +24,15 @@ computer (a recent Chrome or Edge, 663 MB, downloaded only once).
 | What | Where |
 |---|---|
 | Email, and the notebook (grades, exams, tasks, names of subjects and chapters) | in an online database (Cloudflare D1), so the account works on every computer |
-| Chapter files and chats | only in your browser |
+| Chapter files (up to 20 MB each) | in an online storage (Cloudflare KV), so they open on every computer |
+| Chats | only in your browser |
 | Password | nowhere. The site only saves a code made from it |
 
 When you talk to Milo, your message goes to an AI on Cloudflare's computers.
 If you ask about a lesson, a part of its text goes there too. So don't write
 private information.
 
-The person who made this site can read the notebooks. You can delete your
+The person who made this site can read the notebooks and the files. You can delete your
 account and everything in it at any time: Today page, "Delete my account".
 
 ## How it is made
@@ -45,7 +46,8 @@ HTML, CSS and JavaScript, without a framework. The code is in the folder `codes`
 | `data.js` | the notebook: save, load, calculate |
 | `pages.js` | the pages Today, Grades, Exams and Tasks |
 | `subjects.js` | subjects, chapters and the reader |
-| `files.js` | saves the chapter files |
+| `files.js` | saves the chapter files in the browser |
+| `online-files.js` | sends the chapter files to the online storage, and gets them back |
 | `agent.js` | Milo: what he can do and how he answers |
 | `online-ai.js` | Milo's AI on the internet |
 | `local-ai.js` | Milo's other AI, which runs on your computer |
@@ -56,7 +58,7 @@ HTML, CSS and JavaScript, without a framework. The code is in the folder `codes`
 
 - [PDF.js](https://mozilla.github.io/pdf.js/), to show PDF files
 - [fflate](https://github.com/101arrowz/fflate), to read Word and PowerPoint files
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/), for the server, with a D1 database and Workers AI
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/), for the server, with a D1 database, a KV storage and Workers AI
 - Google Apps Script, to send the codes by email
 - [WebLLM](https://github.com/mlc-ai/web-llm) and the model LFM2.5 by Liquid AI, for the AI on your computer
 - The fonts Lexend and Caprasimo
