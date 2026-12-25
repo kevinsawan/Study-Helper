@@ -343,7 +343,7 @@ function showStep(name) {
   get("sign-title").textContent = stepTexts[name === "email" ? choice : name].title;
   get("sign-button").textContent = stepTexts[name].button;
   get("sign-text").textContent = {
-    start: "Create an account or sign in to open your notebook.",
+    start: "A notebook for your grades, exams, tasks and chapters, with an AI assistant called Milo. Create an account or sign in to open it.",
     email: choice === "sign-in" ? "Write the email of your account."
       : hasOldNotebook() ? "Write your email. The notebook that is already in this browser goes into your account."
         : "Write your email.",
